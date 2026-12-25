@@ -72,12 +72,24 @@ footer strong{color:var(--text)}
  .mb{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;display:flex;gap:8px;align-items:center;font-size:14px}
  .mb svg{width:18px;height:18px}
 }
+.gl{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start}
+.gc{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px;min-width:0;scroll-margin-top:72px}
+.gc.on{border-color:var(--accent)}
+.gc h3{margin:0 0 10px;font:700 16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.gc svg{display:block;width:100%;height:auto;background:var(--code);border:1px solid var(--line);border-radius:12px}
+.gc svg text{fill:var(--muted);font:11px system-ui,sans-serif}
+.gc svg .t{fill:var(--text);font-weight:700;text-anchor:middle}
+.gc p{margin:10px 0;font-size:14.5px}
+.gc summary{cursor:pointer;display:inline-block;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);font-size:13.5px;font-weight:600}
+.gc summary::after{content:" +"}.gc details[open] summary::after{content:" −"}
+.gc details div{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:8px;font-size:14px}
+.gc code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo"><i class="dot"></i>Caixa <span>Preta</span></div><button class="mb" id="mb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Temas</button></div>
 <div class="ov" id="ov"></div>
-<aside><div class="logo"><i class="dot"></i>Caixa <span>Preta</span></div><div id="side"></div></aside>
+<aside><div class="logo"><i class="dot"></i>Caixa <span>Preta</span></div><div id="side"></div><div id="gitside"></div></aside>
 <div class="wrap"><main id="main"></main>
 <footer>
  <div>Feito por <strong>Israel Silva</strong> · Dev</div>
@@ -88,6 +100,7 @@ footer strong{color:var(--text)}
 const IC={
 b:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
 c:'<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
+g:'<path d="M6 3v12M18 9a9 9 0 0 1-9 9"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>',
 t:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const D=[
@@ -197,6 +210,51 @@ if(e.target.id==="ov"){document.body.classList.remove("open");return}
 const cp=e.target.closest(".cp");if(cp){const t=D[c].items[i],x=cp.dataset.k==="bad"?t.bp:t.gp;
 try{navigator.clipboard.writeText(x).then(()=>{cp.textContent="Copiado ✓"})}catch(z){cp.textContent="Selecione e copie"}
 setTimeout(()=>{cp.textContent="Copiar prompt"},1400)}});
+/* ===== Seção Git ===== */
+// nó: [x,y,texto,tipo] (n=novo, g=antigo/descartado) | linha: [x1,y1,x2,y2,tracejada] | rótulo: [x,y,texto]
+const G=[
+{n:"git commit",d:"Salva no histórico local o que você preparou com <code>git add</code>.",
+u:"Você terminou a validação do formulário de cadastro e quer registrar esse ponto: <code>git add .</code> e depois <code>git commit -m \"valida cadastro\"</code>.",
+l:[[50,70,130,70],[130,70,210,70]],o:[[50,70,"A"],[130,70,"B"],[210,70,"C","n"]],r:[[20,40,"main"],[190,105,"novo commit"]]},
+{n:"git branch / switch",d:"Cria uma linha de trabalho separada e muda para ela.",
+u:"Vai começar a tela de pagamento sem mexer no que já funciona: <code>git switch -c feature/pagamento</code>.",
+l:[[50,95,130,95],[130,95,210,35]],o:[[50,95,"A"],[130,95,"B"],[210,35,"B","n"]],r:[[20,125,"main"],[235,39,"feature (você está aqui)"]]},
+{n:"git merge",d:"Junta o histórico de outra branch na atual, preservando os dois caminhos.",
+u:"A tela de pagamento foi aprovada e precisa entrar na principal: <code>git switch main</code> e <code>git merge feature/pagamento</code>. Se as duas mudaram as mesmas linhas, resolva o conflito antes de concluir.",
+l:[[50,95,120,95],[120,95,240,95],[120,95,160,35],[160,35,230,35],[230,35,310,95],[240,95,310,95]],o:[[50,95,"A"],[120,95,"B"],[240,95,"C"],[160,35,"D"],[230,35,"E"],[310,95,"M","n"]],r:[[20,125,"main"],[250,39,"feature"],[285,125,"merge"]]},
+{n:"git rebase",d:"Reaplica seus commits em cima da ponta de outra branch, deixando o histórico em linha reta.",
+u:"Enquanto você fazia sua feature, a main avançou. Antes do pull request: <code>git rebase main</code>. Evite em branch que outras pessoas já usam, pois o rebase reescreve os commits.",
+l:[[40,95,90,95],[90,95,150,95],[90,95,115,35,1],[115,35,175,35,1],[150,95,220,35],[220,35,290,35]],o:[[40,95,"A"],[90,95,"B"],[150,95,"C"],[115,35,"D","g"],[175,35,"E","g"],[220,35,"D'","n"],[290,35,"E'","n"]],r:[[20,125,"main"],[260,70,"feature"],[60,14,"antes"]]},
+{n:"git push",d:"Envia seus commits locais para o repositório remoto.",
+u:"Fim do dia: você quer o trabalho salvo no GitHub e visível para o time. <code>git push -u origin feature/pagamento</code> na primeira vez, depois só <code>git push</code>.",
+l:[[90,35,170,35],[170,35,250,35],[90,105,170,105],[170,105,250,105,1],[250,48,250,90,1]],o:[[90,35,"A"],[170,35,"B"],[250,35,"C"],[90,105,"A"],[170,105,"B"],[250,105,"C","n"]],r:[[12,39,"seu PC"],[12,109,"origin"],[262,73,"↓ envia"]]},
+{n:"git fetch",d:"Baixa as novidades do remoto sem alterar seus arquivos nem sua branch.",
+u:"Você quer ver o que o time enviou antes de decidir se junta: <code>git fetch</code> e <code>git log HEAD..origin/main</code>.",
+l:[[90,35,170,35],[170,35,250,35],[90,105,170,105],[250,48,250,75,1],[170,105,250,75]],o:[[90,35,"A"],[170,35,"B"],[250,35,"C"],[90,105,"A"],[170,105,"B"],[250,75,"C","n"]],r:[[12,39,"origin"],[12,109,"main local"],[265,79,"origin/main"]]},
+{n:"git pull",d:"Faz o fetch e já integra na sua branch (com merge ou rebase, conforme a configuração).",
+u:"Começo do dia: antes de programar, atualize sua cópia com <code>git pull</code> para não trabalhar em cima de código antigo.",
+l:[[90,35,170,35],[170,35,250,35],[90,105,170,105],[170,105,250,105],[250,48,250,90,1]],o:[[90,35,"A"],[170,35,"B"],[250,35,"C"],[90,105,"A"],[170,105,"B"],[250,105,"C","n"]],r:[[12,39,"origin"],[12,109,"seu PC"],[262,73,"↓ traz e junta"]]},
+{n:"git cherry-pick",d:"Copia um commit específico de outra branch para a atual.",
+u:"Há uma correção urgente na branch de desenvolvimento, mas o resto ainda não está pronto: <code>git cherry-pick a1b2c3d</code> na main.",
+l:[[50,95,130,95],[130,95,260,95],[50,95,120,35],[120,35,200,35],[200,35,270,35]],o:[[50,95,"A"],[130,95,"B"],[120,35,"C"],[200,35,"D"],[270,35,"E"],[260,95,"D'","n"]],r:[[20,125,"main"],[290,39,"dev"],[215,70,"copia só D"]]},
+{n:"git stash",d:"Guarda temporariamente mudanças não commitadas e limpa a área de trabalho.",
+u:"Surgiu um bug urgente no meio de uma tarefa pela metade: <code>git stash -u</code>, corrija em outra branch, volte e rode <code>git stash pop</code>.",
+l:[[50,95,130,95],[130,95,220,35,1]],o:[[50,95,"A"],[130,95,"B"],[220,35,"S","n"]],r:[[20,125,"main"],[240,39,"gaveta (stash)"]]},
+{n:"git reset",d:"Move a ponta da branch para um commit anterior.",
+u:"Você fez um commit cedo demais e ainda não deu push: <code>git reset --soft HEAD~1</code> desfaz o commit e mantém as mudanças. Com <code>--hard</code> as mudanças são apagadas.",
+l:[[50,70,130,70],[130,70,210,70,1]],o:[[50,70,"A"],[130,70,"B","n"],[210,70,"C","g"]],r:[[20,40,"main"],[105,105,"ponta volta"]]},
+{n:"git revert",d:"Cria um novo commit que desfaz outro, sem apagar o histórico.",
+u:"Um commit já publicado quebrou o sistema: <code>git revert a1b2c3d</code> e depois <code>git push</code>. É o jeito seguro em branch compartilhada.",
+l:[[50,70,130,70],[130,70,210,70],[210,70,290,70]],o:[[50,70,"A"],[130,70,"B"],[210,70,"C"],[290,70,"C⁻¹","n"]],r:[[20,40,"main"],[255,105,"desfaz C"]]}
+];
+const graph=g=>`<svg viewBox="0 0 360 135" role="img" aria-label="Gráfico de branches do ${g.n}">${g.l.map(([a,b,c,d,t])=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" style="stroke:var(--muted)" stroke-width="2"${t?' stroke-dasharray="5 4"':''}/>`).join("")}${g.o.map(([x,y,t,k])=>`<circle cx="${x}" cy="${y}" r="13" style="fill:${k==="n"?"color-mix(in srgb,var(--accent) 35%,var(--code))":"var(--code)"};stroke:${k==="g"?"var(--muted)":k==="n"?"var(--accent)":"var(--text)"}" stroke-width="2"${k==="g"?' stroke-dasharray="4 3"':''}/><text class="t" x="${x}" y="${y+4}">${t}</text>`).join("")}${g.r.map(([x,y,t])=>`<text x="${x}" y="${y}">${t}</text>`).join("")}</svg>`;
+$("#gitside").innerHTML=`<div class="cat"><div class="ch"><span class="ci">${svg("g")}</span>Git</div>${G.map((g,n)=>`<button class="it" data-git="${n}"><b>${n+1}</b>${g.n}</button>`).join("")}</div>`;
+function showGit(n){
+if(!$(".gl"))$("#main").innerHTML=`<div class="kick">${svg("g")}Git</div><h2>Operações com Git</h2><p class="why">O que cada comando faz nas branches. Círculo destacado é o resultado da operação; tracejado é o que ficou para trás ou está a caminho.</p><div class="gl">${G.map((g,k)=>`<article class="gc" id="git${k}"><h3>${g.n}</h3>${graph(g)}<p>${g.d}</p><details><summary>Quando usar</summary><div>${g.u}</div></details></article>`).join("")}</div>`;
+document.querySelectorAll(".it,.gc").forEach(e=>e.classList.remove("on"));
+$(`[data-git="${n}"]`).classList.add("on");$("#git"+n).classList.add("on");
+document.body.classList.remove("open");$("#git"+n).scrollIntoView({behavior:"smooth"})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-git]");if(b){e.stopImmediatePropagation();showGit(+b.dataset.git)}else if(e.target.closest(".it"))document.querySelectorAll("[data-git]").forEach(x=>x.classList.remove("on"))},true);
 render();
 </script>
 </body>
